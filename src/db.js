@@ -59,8 +59,8 @@ function addToWaitlist({ email, fullName, country, interest }) {
     return { ok: false, reason: 'duplicate' };
   }
 
-  insertStmt.run(normalizedEmail, fullName || null, country || null, interest || null);
-  return { ok: true };
+  const info = insertStmt.run(normalizedEmail, fullName || null, country || null, interest || null);
+  return { ok: true, id: info.lastInsertRowid };
 }
 
 function getWaitlistCount() {

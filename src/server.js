@@ -14,6 +14,7 @@ const rateLimit = require('express-rate-limit');
 
 const { addToWaitlist, getWaitlistCount, getAllWaitlistEntries } = require('./db');
 const { isValidEmail } = require('./validate');
+const { appendToSheet } = require('./sheets');
 
 const app = express();
 const PORT = process.env.PORT || 3000;
@@ -82,10 +83,19 @@ app.post('/api/waitlist', waitlistLimiter, (req, res) => {
     const result = addToWaitlist({ email, fullName, country, interest });
 
     if (!result.ok && result.reason === 'duplicate') {
-      // Treat a repeat signup as a success from the user's point of view —
-      // they're already on the list, which is what they wanted.
       return res.status(200).json({ ok: true, alreadyJoined: true });
     }
+
+    // Mirror to Google Sheets in the background — don't await so the
+    // response is instant. SQLite is already saved at this point.
+    appendToSheet({
+      id: result.id,
+      email,
+      fullName,
+      country,
+      interest,
+      createdAt: new Date().toISOString(),
+    }).catch((err) => console.error('Sheets sync error:', err));
 
     return res.status(201).json({ ok: true });
   } catch (err) {
