@@ -17,6 +17,7 @@ const { isValidEmail } = require('./validate');
 const { appendToSheet } = require('./sheets');
 
 const app = express();
+app.set('trust proxy', 1);
 const PORT = process.env.PORT || 3000;
 const ADMIN_KEY = process.env.ADMIN_KEY;
 
